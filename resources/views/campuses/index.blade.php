@@ -38,7 +38,7 @@
             <div class="overflow-x-auto">
                 <table class="w-full min-w-[700px] text-left text-sm">
                     <thead class="bg-slate-50/80 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-400">
-                        <tr><th class="px-6 py-3.5">Campus</th><th class="px-6 py-3.5">Education levels</th><th class="px-6 py-3.5">Accounts</th><th class="px-6 py-3.5">Status</th><th class="px-6 py-3.5"><span class="sr-only">Actions</span></th></tr>
+                        <tr><th class="px-6 py-3.5">Campus</th><th class="px-6 py-3.5">Education levels</th><th class="px-6 py-3.5">Active students</th><th class="px-6 py-3.5">Status</th><th class="px-6 py-3.5"><span class="sr-only">Actions</span></th></tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @foreach ($campuses as $campus)
@@ -59,7 +59,7 @@
                                         @endforeach
                                     </div>
                                 </td>
-                                <td class="px-6 py-4 text-slate-600">{{ number_format($campus->users_count) }}</td>
+                                <td class="px-6 py-4 text-slate-600">{{ number_format($campus->active_students_count) }}</td>
                                 <td class="px-6 py-4">
                                     <span @class([
                                         'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold',

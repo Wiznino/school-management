@@ -8,6 +8,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class CampusController extends Controller
@@ -16,7 +17,9 @@ class CampusController extends Controller
     {
         Gate::authorize('viewAny', Campus::class);
 
-        $campusQuery = Campus::query()->withCount('users');
+        $campusQuery = Campus::query()->withCount([
+            'students as active_students_count' => fn ($query) => $query->where('status', 'active'),
+        ]);
 
         if (! $request->user()->isAdministrator()) {
             $campusQuery->whereKey($request->user()->campus_id);
@@ -73,7 +76,15 @@ class CampusController extends Controller
             $rules['is_active'] = ['required', 'boolean'];
         }
 
-        $campus->update($request->validate($rules));
+        $data = $request->validate($rules);
+
+        if ($campus->students()->whereNotIn('education_level', $data['education_levels'])->exists()) {
+            throw ValidationException::withMessages([
+                'education_levels' => 'A learning level with student records cannot be removed.',
+            ]);
+        }
+
+        $campus->update($data);
 
         return redirect()->route('campuses.index')->with('status', "{$campus->name} was updated.");
     }
@@ -83,6 +94,12 @@ class CampusController extends Controller
      */
     private function rules(?Campus $campus = null): array
     {
+        $uniqueCode = Rule::unique('campuses', 'code');
+
+        if ($campus !== null) {
+            $uniqueCode->ignore($campus);
+        }
+
         return [
             'name' => ['required', 'string', 'max:120'],
             'code' => [
@@ -90,7 +107,7 @@ class CampusController extends Controller
                 'string',
                 'max:30',
                 'alpha_dash',
-                Rule::unique('campuses', 'code')->ignore($campus?->getKey()),
+                $uniqueCode,
             ],
             'email' => ['nullable', 'email', 'max:255'],
             'phone' => ['nullable', 'string', 'max:40'],

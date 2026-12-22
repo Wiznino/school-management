@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Campus;
+use App\Models\Student;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -41,8 +42,8 @@ it('shows only campus-scoped totals to a campus administrator', function () {
         'role' => 'campus_admin',
         'campus_id' => $campus->id,
     ]);
-    User::factory()->create(['role' => 'student', 'campus_id' => $campus->id]);
-    User::factory()->create(['role' => 'student', 'campus_id' => $otherCampus->id]);
+    Student::factory()->for($campus)->create();
+    Student::factory()->for($otherCampus)->create();
 
     $this->actingAs($campusAdministrator)
         ->get(route('dashboard'))
@@ -102,7 +103,7 @@ it('prevents campus administrators from editing a different campus', function ()
 
     $this->actingAs($campusAdministrator)
         ->get(route('campuses.edit', $otherCampus))
-        ->assertForbidden();
+        ->assertNotFound();
 });
 
 it('prevents campus administrators from creating campuses', function () {
@@ -141,4 +142,24 @@ it('rejects invalid education levels without creating a campus', function () {
         ->assertSessionHasErrors('education_levels.0');
 
     $this->assertDatabaseMissing('campuses', ['code' => 'BAD-01']);
+});
+
+it('prevents removing an education level while student records use it', function () {
+    $campus = Campus::factory()->create(['education_levels' => ['k12', 'higher_ed']]);
+    Student::factory()->for($campus)->create(['education_level' => 'k12']);
+    $administrator = User::factory()->create(['role' => 'administrator']);
+
+    $this->actingAs($administrator)
+        ->put(route('campuses.update', $campus), [
+            'name' => $campus->name,
+            'code' => $campus->code,
+            'city' => $campus->city,
+            'country' => $campus->country,
+            'timezone' => $campus->timezone,
+            'education_levels' => ['higher_ed'],
+            'is_active' => '1',
+        ])
+        ->assertSessionHasErrors('education_levels');
+
+    expect($campus->fresh()->education_levels)->toBe(['k12', 'higher_ed']);
 });

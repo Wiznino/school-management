@@ -37,7 +37,7 @@
                 <span class="rounded-full bg-sky-50 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-sky-700">Learners</span>
             </div>
             <p class="mt-5 text-3xl font-semibold tracking-tight text-slate-950">{{ number_format($studentCount) }}</p>
-            <p class="mt-1 text-sm text-slate-500">Student accounts</p>
+            <p class="mt-1 text-sm text-slate-500">Active student profiles</p>
         </article>
         <article class="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-sm shadow-slate-100/70">
             <div class="flex items-center justify-between">
@@ -84,7 +84,7 @@
                                         <span class="mt-1 block text-xs text-slate-400">{{ $campus->city }}, {{ $campus->country }} · {{ $campus->code }}</span>
                                     </td>
                                     <td class="px-6 py-4 text-xs text-slate-500">{{ collect($campus->education_levels)->map(fn ($level) => $level === 'k12' ? 'K–12' : 'Higher ed')->join(', ') }}</td>
-                                    <td class="px-6 py-4 font-medium text-slate-700">{{ number_format($campus->student_accounts_count) }}</td>
+                                    <td class="px-6 py-4 font-medium text-slate-700">{{ number_format($campus->active_students_count) }}</td>
                                     <td class="px-6 py-4">
                                         <span @class([
                                             'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-bold',
@@ -129,8 +129,13 @@
                     <span class="ml-auto text-[10px] font-semibold uppercase tracking-wider text-emerald-300">Ready</span>
                 </div>
                 <div class="flex items-center gap-3 rounded-xl bg-white/5 px-3 py-3">
-                    <span class="grid size-7 place-items-center rounded-full bg-white/10 text-xs font-bold text-slate-300">2</span>
+                    <span class="grid size-7 place-items-center rounded-full bg-emerald-400/15 text-xs font-bold text-emerald-300">2</span>
                     <span class="text-sm font-medium text-slate-200">Student records</span>
+                    <span class="ml-auto text-[10px] font-semibold uppercase tracking-wider text-emerald-300">Ready</span>
+                </div>
+                <div class="flex items-center gap-3 rounded-xl bg-white/5 px-3 py-3">
+                    <span class="grid size-7 place-items-center rounded-full bg-white/10 text-xs font-bold text-slate-300">3</span>
+                    <span class="text-sm font-medium text-slate-200">Academic setup</span>
                     <span class="ml-auto text-[10px] font-semibold uppercase tracking-wider text-slate-400">Next</span>
                 </div>
             </div>

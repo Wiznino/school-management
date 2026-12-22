@@ -38,13 +38,21 @@
                         <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20V8l8-4 8 4v12"/><path d="M8 20v-6h8v6M8 9h.01M12 9h.01M16 9h.01"/></svg>
                         Campuses
                     </a>
+                    <a href="{{ route('students.index') }}" @class([
+                        'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition',
+                        'bg-indigo-50 text-indigo-700' => request()->routeIs('students.*'),
+                        'text-slate-600 hover:bg-slate-50 hover:text-slate-950' => ! request()->routeIs('students.*'),
+                    ])>
+                        <svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M3 20v-1a6 6 0 0 1 12 0v1M16 5.2a3.5 3.5 0 0 1 0 6.6M18 14a5 5 0 0 1 3 4.6V20"/></svg>
+                        Students
+                    </a>
                 </nav>
             </div>
 
             <div class="mt-8 px-4">
                 <p class="px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-slate-400">Coming next</p>
                 <div class="mt-3 space-y-1">
-                    @foreach (['Students', 'Academics', 'Attendance', 'Assessments', 'Finance', 'School services'] as $module)
+                    @foreach (['Staff & families', 'Academics', 'Attendance', 'Assessments', 'Finance', 'Library & transport', 'Communications', 'Reports'] as $module)
                         <div class="flex items-center justify-between rounded-xl px-3 py-2.5 text-sm text-slate-400">
                             <span class="flex items-center gap-3">
                                 <span class="size-5 rounded-md border border-slate-200"></span>

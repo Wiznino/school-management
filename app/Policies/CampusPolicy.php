@@ -4,6 +4,7 @@ namespace App\Policies;
 
 use App\Models\Campus;
 use App\Models\User;
+use Illuminate\Auth\Access\Response;
 
 class CampusPolicy
 {
@@ -18,10 +19,17 @@ class CampusPolicy
     /**
      * Determine whether the user can view the model.
      */
-    public function view(User $user, Campus $campus): bool
+    public function view(User $user, Campus $campus): Response
     {
-        return $user->isAdministrator()
-            || ($user->isCampusAdministrator() && $user->campus_id === $campus->id && $campus->is_active);
+        if ($user->isAdministrator()) {
+            return Response::allow();
+        }
+
+        if ($user->isCampusAdministrator() && $user->campus_id === $campus->id && $campus->is_active) {
+            return Response::allow();
+        }
+
+        return Response::denyAsNotFound();
     }
 
     /**
@@ -35,7 +43,7 @@ class CampusPolicy
     /**
      * Determine whether the user can update the model.
      */
-    public function update(User $user, Campus $campus): bool
+    public function update(User $user, Campus $campus): Response
     {
         return $this->view($user, $campus);
     }
